@@ -6,11 +6,10 @@ import java.util.Random;
 
 class LogicaPartido {
 
+    // ARCO=11 (ultimo vertice) | META=2 goles | Gol al patear: 60% a 95% | Gol en contra al quitar: 20%
     static final int ARCO = 11;
     static final int META = 2;
     static final double PROB_GOL_RIVAL_AL_QUITAR = 0.20;
-    // Probabilidad de gol segun que tan bien parado este el arquero rival:
-    // si esta justo en la linea del remate -> MIN, si esta descolocado -> MAX
     static final double PROB_GOL_MIN = 0.60;
     static final double PROB_GOL_MAX = 0.95;
 
@@ -25,7 +24,7 @@ class LogicaPartido {
     static final double ARQUERO_MAX_Y = 0.62;
     static final double ARQUERO_VEL_MAX = 0.0065;
 
-    // Clase interna: rival que se mueve por la cancha
+    // Clase interna: rival que se mueve por la cancha (NO forma parte del grafo)
     static class RivalMovil {
         int tipo;
         String etiqueta;
@@ -76,7 +75,7 @@ class LogicaPartido {
     }
 
     private void crearRivales() {
-        // 4 defensores: suben y bajan, cada uno en su carril
+        // 4 defensores: cada uno en su carril
         for (int i = 0; i < 4; i++) {
             double y = 0.20 + i * 0.20;
             double velocidad = 0.005 + i * 0.001;
@@ -91,7 +90,7 @@ class LogicaPartido {
             rivales.add(defensor);
         }
 
-        // 4 mediocampistas: suben y bajan por el medio
+        // 4 mediocampistas: se mueven por el medio
         double[] carriles = new double[4];
         carriles[0] = 0.15;
         carriles[1] = 0.38;
@@ -129,8 +128,7 @@ class LogicaPartido {
         arqueroRival.maxY = ARQUERO_MAX_Y;
     }
 
-    // Altura a la que el arquero deberia pararse segun donde esta la pelota.
-    // Si la pelota va por arriba, se corre hacia el palo de arriba, y al reves.
+    // ARQUERO RIVAL: calcula la altura ideal segun donde esta la pelota (si cambias rapido de lado, llega tarde)
     double alturaIdealArquero() {
         Grafo.Vertice vBal = cancha.vertices.get(balon);
 
@@ -168,6 +166,7 @@ class LogicaPartido {
         }
     }
 
+    // ARMA EL GRAFO - O(V^2): agrega 11 jugadores (0..10) + ARCO (11) = 12 vertices
     static Grafo crearCancha() {
         Grafo g = new Grafo();
 
@@ -184,7 +183,7 @@ class LogicaPartido {
         g.agregarVertice(10, "ED", 0.74, 0.85);
         g.agregarVertice(0, "ARCO", 0.94, 0.50);
 
-        // Conecto a los jugadores que estan cerca entre si
+        // 26 ARISTAS: conecta pares con distancia <= 0.42
         for (int i = 0; i < g.vertices.size(); i++) {
             for (int j = i + 1; j < g.vertices.size(); j++) {
                 Grafo.Vertice a = g.vertices.get(i);
@@ -195,7 +194,6 @@ class LogicaPartido {
                 double distancia = Math.sqrt(difX * difX + difY * difY);
 
                 if (distancia <= 0.42) {
-                    // El arquero no puede pegarle directo al arco
                     if (!(i == 0 && j == ARCO)) {
                         g.agregarArista(i, j);
                     }
@@ -250,6 +248,7 @@ class LogicaPartido {
                 rm.x = rm.minX;
                 rm.vx = Math.abs(rm.vx);
             }
+
             if (rm.x > rm.maxX) {
                 rm.x = rm.maxX;
                 rm.vx = -Math.abs(rm.vx);
@@ -270,7 +269,7 @@ class LogicaPartido {
         mensaje = nuevoMensaje;
     }
 
-    // Devuelve true si algun rival intercepta el pase
+    // INTERCEPCION (rivales NO estan en el grafo): corta si esta a < 0.042 de la linea o < 0.050 del receptor
     private boolean hayInterceptor(int origenId, int destinoId) {
         Grafo.Vertice u = cancha.vertices.get(origenId);
         Grafo.Vertice v = cancha.vertices.get(destinoId);
@@ -317,6 +316,7 @@ class LogicaPartido {
         return false;
     }
 
+    // 4 CHEQUEOS EN ORDEN: 1) mismo jugador -> 2) sonAdyacentes -> 3) hayInterceptor -> 4) tirarAlArco o mover balon
     void intentarPase(int destino) {
         if (terminado) {
             return;
@@ -349,8 +349,7 @@ class LogicaPartido {
         mensaje = "Pase a " + cancha.vertices.get(destino).nombre + ". ¡Seguí avanzando!";
     }
 
-    // Probabilidad de que el remate sea gol: depende de que tan lejos
-    // esta el arquero rival de donde deberia estar para tapar el tiro
+    // PROBABILIDAD DINAMICA (60% a 95%): cuanto mas descolocado esta el arquero rival, mayor chance de gol
     double probabilidadGol() {
         double desfase = Math.abs(arqueroRival.y - alturaIdealArquero());
 

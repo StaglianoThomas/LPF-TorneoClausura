@@ -1,0 +1,22 @@
+[2026-11-27 08:55:12] INICIO TORNEO | Equipo elegido: River Plate
+[2026-11-27 08:55:28] Cuartos de final | River Plate vs Estudiantes de La Plata | Resultado: 2-0 | VICTORIA
+[2026-11-27 08:55:47] Semifinal | River Plate vs Boca Juniors | Resultado: 2-0 | VICTORIA
+[2026-11-27 08:56:19] Final | River Plate vs Independiente | Resultado: 0-2 | DERROTA
+[2026-11-27 08:56:19] ELIMINADO con River Plate
+[2026-11-27 08:56:51] INICIO TORNEO | Equipo elegido: River Plate
+[2026-11-27 08:57:20] Cuartos de final | River Plate vs Rosario Central | Resultado: 2-1 | VICTORIA
+[2026-11-27 09:46:22] INICIO TORNEO | Equipo elegido: River Plate
+[2026-11-27 09:47:08] Cuartos de final | River Plate vs San Lorenzo | Resultado: 2-1 | VICTORIA
+[2026-11-27 09:48:25] Semifinal | River Plate vs Boca Juniors | Resultado: 2-0 | VICTORIA
+[2026-11-27 09:49:40] Final | River Plate vs Racing Club | Resultado: 0-2 | DERROTA
+[2026-11-27 09:49:40] ELIMINADO con River Plate
+[2026-11-29 18:14:23] INICIO TORNEO | Equipo elegido: River Plate
+[2026-11-29 18:14:56] Cuartos de final | River Plate vs Rosario Central | Resultado: 2-1 | VICTORIA
+[2026-11-29 18:19:11] Semifinal | River Plate vs Independiente | Resultado: 2-0 | VICTORIA
+[2026-11-29 18:19:38] Final | River Plate vs Boca Juniors | Resultado: 2-1 | VICTORIA
+[2026-11-29 18:19:38] CAMPEON DEL TORNEO CLAUSURA: River Plate
+[2026-11-29 18:21:17] INICIO TORNEO | Equipo elegido: Vélez Sarsfield
+[2026-11-29 18:21:30] Cuartos de final | Vélez Sarsfield vs River Plate | Resultado: 0-2 | DERROTA
+[2026-11-29 18:21:30] ELIMINADO con Vélez Sarsfield
+[2026-11-29 18:21:32] INICIO TORNEO | Equipo elegido: Vélez Sarsfield
+[2026-11-29 18:23:20] Cuartos de final | Vélez Sarsfield vs Estudiantes de La Plata | Resultado: 2-0 | VICTORIA

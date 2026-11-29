@@ -22,7 +22,7 @@ class Grafo {
         }
     }
 
-    // Clase interna: un pase posible entre dos jugadores
+    // SIN PESOS: solo guarda los extremos (a, b); todas las aristas valen 1 pase
     static class Arista {
         int a;
         int b;
@@ -33,6 +33,7 @@ class Grafo {
         }
     }
 
+    //12 vertices (0..11) | aristas: para dibujar lineas punteadas | ady: lista de adyacencia (grafo disperso: O(V+E) vs matriz O(V^2))
     List<Vertice> vertices = new ArrayList<Vertice>();
     List<Arista> aristas = new ArrayList<Arista>();
     List<List<Integer>> ady = new ArrayList<List<Integer>>();
@@ -44,12 +45,14 @@ class Grafo {
         return id;
     }
 
+    //NO DIRIGIDO: guarda la conexion en las dos listas (a <-> b)
     void agregarArista(int a, int b) {
         aristas.add(new Arista(a, b));
         ady.get(a).add(b);
         ady.get(b).add(a);
     }
 
+    //Valida si hay pase directo buscando en ady[a] - O(grado del vertice)
     boolean sonAdyacentes(int a, int b) {
         List<Integer> vecinos = ady.get(a);
         for (int i = 0; i < vecinos.size(); i++) {
@@ -60,7 +63,7 @@ class Grafo {
         return false;
     }
 
-    // Busqueda en anchura (BFS): cantidad minima de pases para meter gol
+    //BFS - O(V+E): calcula pases minimos al arco usando cola FIFO (no hace falta Dijkstra porque no hay pesos)
     int minimoPases(int origen, int destino) {
         // Arreglo para guardar la minima cantidad de pases desde 'origen' hasta cada jugador
         int[] dist = new int[vertices.size()];

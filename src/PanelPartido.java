@@ -41,7 +41,7 @@ class PanelPartido extends JPanel {
 
     private javax.swing.Timer timerRivales;
 
-    // ---------- Festejo de gol ----------
+    // FESTEJO DE GOL: 2.6 seg con 90 papelitos de los colores del equipo que anoto (congela cancha y clics)
     private static final int DURACION_FESTEJO = 2600; // milisegundos
     private static final int CANT_PAPELITOS = 90;
 
@@ -98,17 +98,15 @@ class PanelPartido extends JPanel {
 
         add(sur, BorderLayout.SOUTH);
 
-        // Cada 45 milisegundos se mueven los rivales
+        // TIMER RIVALES (45ms): mueve los 10 rivales y el arquero; se pausa durante el festejo
         timerRivales = new javax.swing.Timer(45, new ActionListener() {
             public void actionPerformed(ActionEvent ev) {
-                // Durante el festejo la cancha queda congelada
                 if (!festejando()) {
                     L.pasoAnimacionRivales();
                 }
                 cancha.repaint();
             }
         });
-
         timerRivales.start();
 
         // Timer del festejo: repinta seguido para que la animacion sea fluida
@@ -167,6 +165,7 @@ class PanelPartido extends JPanel {
         timerFestejo.restart();
     }
 
+    // LLAMA AL BFS: calcula minimoPases(balon, ARCO) en cada jugada y lo muestra abajo
     private void refrescar() {
         marcador.setText(ronda + "  |  " + L.mio.nombre + " " + L.golesMio
                 + " - " + L.golesRival + " " + L.rival.nombre);
@@ -321,7 +320,7 @@ class PanelPartido extends JPanel {
             g.drawRect(margen - 8, H / 2 - arcoAlto / 2, 8, arcoAlto);
             g.drawRect(W - margen, H / 2 - arcoAlto / 2, 8, arcoAlto);
 
-            // ---------- Pases posibles (lineas punteadas) ----------
+            // DIBUJA ARISTAS: recorre gr.aristas y pinta lineas punteadas solo desde el jugador con la pelota (balon)
             Grafo gr = L.cancha;
             Grafo.Vertice actual = gr.vertices.get(L.balon);
 
@@ -443,7 +442,7 @@ class PanelPartido extends JPanel {
             g.drawLine(bx - 3, by - 3, bx + 3, by + 3);
             g.drawLine(bx + 3, by - 3, bx - 3, by + 3);
 
-            // ---------- Festejo (va arriba de todo) ----------
+            // ---------- Festejo----------
             if (festejando()) {
                 dibujarFestejo(g, W, H);
             }

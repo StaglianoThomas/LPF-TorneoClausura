@@ -11,6 +11,7 @@ public class LpfTorneoClausura extends JFrame {
     private JPanel contenedor = new JPanel(cartas);
 
     private PanelLlaves llaves = new PanelLlaves();
+    // Carga los 8 equipos argentinos del torneo
     private List<Equipo> equipos = Equipo.todos();
 
     private PanelPartido partidoActual;
@@ -43,7 +44,7 @@ public class LpfTorneoClausura extends JFrame {
 
         PanelInicio inicio = new PanelInicio(accionIniciar, accionInstrucciones, accionSalir);
 
-        // Al elegir un equipo se inicia el torneo
+        // Al elegir equipo en el menu, arranca directo el primer partido (cuartos)
         PanelMenu.AlElegirEquipo alElegir = new PanelMenu.AlElegirEquipo() {
             public void elegido(Equipo e) {
                 iniciar(e);
@@ -95,6 +96,7 @@ public class LpfTorneoClausura extends JFrame {
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
+    // ARBOL DEL TORNEO: 8 hojas (equipos) y 7 nodos internos (partidos), resuelto en post-orden
     private void iniciar(Equipo elegido) {
         usuario = elegido;
 
@@ -103,6 +105,8 @@ public class LpfTorneoClausura extends JFrame {
         llaves.usuario = usuario;
 
         arbol.resolverOtrosPartidos(usuario);
+
+        HistorialTorneo.registrarEvento("INICIO TORNEO | Equipo elegido: " + usuario.nombre);
 
         NodoTorneo primero = arbol.partidoDeUsuario(usuario);
 
@@ -113,6 +117,7 @@ public class LpfTorneoClausura extends JFrame {
         }
     }
 
+    // LLAVES: si ganas seguis a la siguiente ronda; si perdes simula todo y muestra el campeon
     private void mostrarLlaves() {
         cartas.show(contenedor, "llaves");
 
@@ -204,6 +209,18 @@ public class LpfTorneoClausura extends JFrame {
         } else {
             arbol.registrar(nodo, rival, golesIzq, golesDer);
             arbol.resolverOtrosPartidos(null);
+        }
+
+        String estado = gano ? "VICTORIA" : "DERROTA";
+        HistorialTorneo.registrarEvento(
+                nodo.nombreRonda() + " | " + usuario.nombre + " vs " + rival.nombre
+                        + " | Resultado: " + golesUsuario + "-" + golesRival + " | " + estado
+        );
+
+        if (gano && arbol.raiz.ganador != null && arbol.raiz.ganador.equals(usuario)) {
+            HistorialTorneo.registrarEvento("CAMPEON DEL TORNEO CLAUSURA: " + usuario.nombre);
+        } else if (!gano) {
+            HistorialTorneo.registrarEvento("ELIMINADO con " + usuario.nombre);
         }
 
         mostrarLlaves();

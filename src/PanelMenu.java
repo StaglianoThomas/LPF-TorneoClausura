@@ -11,6 +11,7 @@ class PanelMenu extends JPanel {
         void elegido(Equipo e);
     }
 
+    // GRILLA DE 8 EQUIPOS: al hacer clic dispara la interfaz interna AlElegirEquipo
     PanelMenu(List<Equipo> equipos, final AlElegirEquipo alElegir) {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
