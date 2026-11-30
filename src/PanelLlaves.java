@@ -10,6 +10,7 @@ class PanelLlaves extends JPanel {
     Runnable accion;
 
     JLabel estado = new JLabel("", SwingConstants.CENTER);
+    JLabel enCarrera = new JLabel("", SwingConstants.CENTER);
     JButton boton = new JButton();
 
     static final Color ORO = new Color(230, 170, 0);
@@ -36,10 +37,18 @@ class PanelLlaves extends JPanel {
             }
         });
 
+        enCarrera.setFont(new Font("SansSerif", Font.PLAIN, 12));
+
         sur.add(estado, BorderLayout.NORTH);
         sur.add(boton, BorderLayout.CENTER);
+        sur.add(enCarrera, BorderLayout.SOUTH);
 
         add(sur, BorderLayout.SOUTH);
+    }
+
+    // Texto con los equipos que siguen en el torneo (sale del ABB de ArbolTorneo)
+    void setEnCarrera(String texto) {
+        enCarrera.setText(texto);
     }
 
     void setEstado(String texto, String textoBoton, Runnable accion) {

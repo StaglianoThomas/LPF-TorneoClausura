@@ -1,7 +1,8 @@
 // ======================== LOGICA: REGLAS DEL PARTIDO =======================
 
-import java.util.ArrayList;
-import java.util.List;
+import estructuras.Lista;
+import estructuras.Pila;
+
 import java.util.Random;
 
 class LogicaPartido {
@@ -53,7 +54,10 @@ class LogicaPartido {
     Equipo mio;
     Equipo rival;
     Random rnd = new Random();
-    List<RivalMovil> rivales = new ArrayList<RivalMovil>();
+    Lista<RivalMovil> rivales = new Lista<RivalMovil>();
+
+    // PILA: jugadores que tocaron la pelota en la posesion actual (base = arquero, tope = quien la tiene)
+    private Pila<Integer> jugada = new Pila<Integer>();
 
     // El arquero rival va aparte: no intercepta pases, ataja remates
     RivalMovil arqueroRival;
@@ -68,6 +72,11 @@ class LogicaPartido {
     LogicaPartido(Equipo mio, Equipo rival) {
         this.mio = mio;
         this.rival = rival;
+
+        // Si algun jugador quedara aislado (sin camino hasta el) el juego no se podria ganar
+        if (!cancha.esConexo()) {
+            throw new IllegalStateException("La cancha no es un grafo conexo");
+        }
 
         crearRivales();
 
@@ -87,7 +96,7 @@ class LogicaPartido {
             RivalMovil defensor = new RivalMovil(TIPO_DEFENSOR, "DEF", 0.72, y, velocidad, 0.0);
             defensor.minX = 0.58;
             defensor.maxX = 0.85;
-            rivales.add(defensor);
+            rivales.agregar(defensor);
         }
 
         // 4 mediocampistas: se mueven por el medio
@@ -107,7 +116,7 @@ class LogicaPartido {
             RivalMovil medio = new RivalMovil(TIPO_MEDIO, "MED", 0.50, carriles[i], velocidad, 0.0);
             medio.minX = 0.32;
             medio.maxX = 0.62;
-            rivales.add(medio);
+            rivales.agregar(medio);
         }
 
         // 2 delanteros: presionan a quien tiene la pelota
@@ -116,7 +125,7 @@ class LogicaPartido {
             double velocidad = 0.010;
             double y = 0.35 + i * 0.30;
 
-            rivales.add(new RivalMovil(TIPO_DELANTERO, "DEL", 0.35, y,
+            rivales.agregar(new RivalMovil(TIPO_DELANTERO, "DEL", 0.35, y,
                     Math.cos(angulo) * velocidad, Math.sin(angulo) * velocidad));
         }
 
@@ -130,7 +139,7 @@ class LogicaPartido {
 
     // ARQUERO RIVAL: calcula la altura ideal segun donde esta la pelota (si cambias rapido de lado, llega tarde)
     double alturaIdealArquero() {
-        Grafo.Vertice vBal = cancha.vertices.get(balon);
+        Grafo.Vertice vBal = cancha.vertices.obtener(balon);
 
         double ideal = 0.50 + (vBal.y - 0.50) * 0.45;
 
@@ -184,10 +193,10 @@ class LogicaPartido {
         g.agregarVertice(0, "ARCO", 0.94, 0.50);
 
         // 26 ARISTAS: conecta pares con distancia <= 0.42
-        for (int i = 0; i < g.vertices.size(); i++) {
-            for (int j = i + 1; j < g.vertices.size(); j++) {
-                Grafo.Vertice a = g.vertices.get(i);
-                Grafo.Vertice b = g.vertices.get(j);
+        for (int i = 0; i < g.vertices.tamanio(); i++) {
+            for (int j = i + 1; j < g.vertices.tamanio(); j++) {
+                Grafo.Vertice a = g.vertices.obtener(i);
+                Grafo.Vertice b = g.vertices.obtener(j);
 
                 double difX = a.x - b.x;
                 double difY = a.y - b.y;
@@ -209,12 +218,12 @@ class LogicaPartido {
             return;
         }
 
-        Grafo.Vertice vBal = cancha.vertices.get(balon);
+        Grafo.Vertice vBal = cancha.vertices.obtener(balon);
 
         moverArquero();
 
-        for (int i = 0; i < rivales.size(); i++) {
-            RivalMovil rm = rivales.get(i);
+        for (int i = 0; i < rivales.tamanio(); i++) {
+            RivalMovil rm = rivales.obtener(i);
 
             // Solo los delanteros persiguen la pelota
             if (rm.tipo == TIPO_DELANTERO) {
@@ -267,12 +276,30 @@ class LogicaPartido {
     void reiniciarDesdeArquero(String nuevoMensaje) {
         balon = 0;
         mensaje = nuevoMensaje;
+
+        // Nueva posesion: la jugada vuelve a empezar desde el arquero
+        jugada.vaciar();
+        jugada.apilar(balon);
+    }
+
+    // Jugada actual en orden cronologico, por ejemplo "PO > DFC > MC". Lee la PILA sin vaciarla (aLista)
+    String descripcionJugada() {
+        Lista<Integer> recorrido = jugada.aLista();
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < recorrido.tamanio(); i++) {
+            if (i > 0) {
+                sb.append(" > ");
+            }
+            sb.append(cancha.vertices.obtener(recorrido.obtener(i)).nombre);
+        }
+        return sb.toString();
     }
 
     // INTERCEPCION (rivales NO estan en el grafo): corta si esta a < 0.042 de la linea o < 0.050 del receptor
     private boolean hayInterceptor(int origenId, int destinoId) {
-        Grafo.Vertice u = cancha.vertices.get(origenId);
-        Grafo.Vertice v = cancha.vertices.get(destinoId);
+        Grafo.Vertice u = cancha.vertices.obtener(origenId);
+        Grafo.Vertice v = cancha.vertices.obtener(destinoId);
 
         double vx = v.x - u.x;
         double vy = v.y - u.y;
@@ -282,8 +309,8 @@ class LogicaPartido {
             return false;
         }
 
-        for (int i = 0; i < rivales.size(); i++) {
-            RivalMovil rm = rivales.get(i);
+        for (int i = 0; i < rivales.tamanio(); i++) {
+            RivalMovil rm = rivales.obtener(i);
 
             // Punto mas cercano del rival sobre la linea del pase
             double t = ((rm.x - u.x) * vx + (rm.y - u.y) * vy) / largoCuadrado;
@@ -345,8 +372,9 @@ class LogicaPartido {
         }
 
         balon = destino;
+        jugada.apilar(destino);
 
-        mensaje = "Pase a " + cancha.vertices.get(destino).nombre + ". ¡Seguí avanzando!";
+        mensaje = "Pase a " + cancha.vertices.obtener(destino).nombre + ". ¡Seguí avanzando!";
     }
 
     // PROBABILIDAD DINAMICA (60% a 95%): cuanto mas descolocado esta el arquero rival, mayor chance de gol

@@ -14,7 +14,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.List;
 import java.util.Random;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -35,17 +34,18 @@ class PanelPartido extends JPanel {
 
     private JLabel marcador = new JLabel("", SwingConstants.CENTER);
     private JLabel mensaje = new JLabel("", SwingConstants.CENTER);
+    private JLabel jugada = new JLabel("", SwingConstants.CENTER);
 
     private JButton continuar = new JButton("Continuar");
     private Cancha cancha = new Cancha();
 
-    private javax.swing.Timer timerRivales;
+    private Timer timerRivales;
 
     // FESTEJO DE GOL: 2.6 seg con 90 papelitos de los colores del equipo que anoto (congela cancha y clics)
     private static final int DURACION_FESTEJO = 2600; // milisegundos
     private static final int CANT_PAPELITOS = 90;
 
-    private javax.swing.Timer timerFestejo;
+    private Timer timerFestejo;
     private long festejoInicio = 0;
     private Equipo festejoEquipo = null;
 
@@ -93,13 +93,15 @@ class PanelPartido extends JPanel {
         });
 
         sur.add(mensaje);
+        jugada.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        sur.add(jugada);
         sur.add(ayuda);
         sur.add(continuar);
 
         add(sur, BorderLayout.SOUTH);
 
         // TIMER RIVALES (45ms): mueve los 10 rivales y el arquero; se pausa durante el festejo
-        timerRivales = new javax.swing.Timer(45, new ActionListener() {
+        timerRivales = new Timer(45, new ActionListener() {
             public void actionPerformed(ActionEvent ev) {
                 if (!festejando()) {
                     L.pasoAnimacionRivales();
@@ -110,7 +112,7 @@ class PanelPartido extends JPanel {
         timerRivales.start();
 
         // Timer del festejo: repinta seguido para que la animacion sea fluida
-        timerFestejo = new javax.swing.Timer(30, new ActionListener() {
+        timerFestejo = new Timer(30, new ActionListener() {
             public void actionPerformed(ActionEvent ev) {
                 if (!festejando()) {
                     timerFestejo.stop();
@@ -170,6 +172,8 @@ class PanelPartido extends JPanel {
         marcador.setText(ronda + "  |  " + L.mio.nombre + " " + L.golesMio
                 + " - " + L.golesRival + " " + L.rival.nombre);
 
+        jugada.setText("Jugada actual: " + L.descripcionJugada());
+
         int pases = L.cancha.minimoPases(L.balon, LogicaPartido.ARCO);
         mensaje.setText(L.mensaje + "  (Pases mínimos al arco desde acá: " + pases + ")");
 
@@ -211,8 +215,8 @@ class PanelPartido extends JPanel {
                     }
 
                     // Veo si el clic cayo cerca de algun jugador
-                    for (int i = 0; i < L.cancha.vertices.size(); i++) {
-                        Grafo.Vertice v = L.cancha.vertices.get(i);
+                    for (int i = 0; i < L.cancha.vertices.tamanio(); i++) {
+                        Grafo.Vertice v = L.cancha.vertices.obtener(i);
 
                         double difX = ev.getX() - v.x * getWidth();
                         double difY = ev.getY() - v.y * getHeight();
@@ -322,10 +326,10 @@ class PanelPartido extends JPanel {
 
             // DIBUJA ARISTAS: recorre gr.aristas y pinta lineas punteadas solo desde el jugador con la pelota (balon)
             Grafo gr = L.cancha;
-            Grafo.Vertice actual = gr.vertices.get(L.balon);
+            Grafo.Vertice actual = gr.vertices.obtener(L.balon);
 
-            for (int i = 0; i < gr.aristas.size(); i++) {
-                Grafo.Arista a = gr.aristas.get(i);
+            for (int i = 0; i < gr.aristas.tamanio(); i++) {
+                Grafo.Arista a = gr.aristas.obtener(i);
 
                 if (a.a == L.balon || a.b == L.balon) {
 
@@ -336,7 +340,7 @@ class PanelPartido extends JPanel {
                         otro = a.a;
                     }
 
-                    Grafo.Vertice destino = gr.vertices.get(otro);
+                    Grafo.Vertice destino = gr.vertices.obtener(otro);
 
                     g.setColor(new Color(255, 255, 255, 175));
 
@@ -356,8 +360,8 @@ class PanelPartido extends JPanel {
             }
 
             // ---------- Rivales ----------
-            for (int i = 0; i < L.rivales.size(); i++) {
-                LogicaPartido.RivalMovil rm = L.rivales.get(i);
+            for (int i = 0; i < L.rivales.tamanio(); i++) {
+                LogicaPartido.RivalMovil rm = L.rivales.obtener(i);
 
                 int rx = (int) (rm.x * W);
                 int ry = (int) (rm.y * H);
@@ -379,8 +383,8 @@ class PanelPartido extends JPanel {
             dibujarArqueroRival(g, W, H);
 
             // ---------- Jugadores propios y el arco ----------
-            for (int i = 0; i < gr.vertices.size(); i++) {
-                Grafo.Vertice v = gr.vertices.get(i);
+            for (int i = 0; i < gr.vertices.tamanio(); i++) {
+                Grafo.Vertice v = gr.vertices.obtener(i);
 
                 int x = (int) (v.x * W);
                 int y = (int) (v.y * H);
@@ -424,7 +428,7 @@ class PanelPartido extends JPanel {
             }
 
             // ---------- Pelota ----------
-            Grafo.Vertice poseedor = gr.vertices.get(L.balon);
+            Grafo.Vertice poseedor = gr.vertices.obtener(L.balon);
 
             int bx = (int) (poseedor.x * W) + 17;
             int by = (int) (poseedor.y * H) - 19;

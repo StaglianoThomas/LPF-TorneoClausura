@@ -5,7 +5,7 @@ import java.awt.event.ActionListener;
 
 class PanelInicio extends JPanel {
 
-    PanelInicio(Runnable iniciar, Runnable instrucciones, Runnable salir) {
+    PanelInicio(Runnable iniciar, Runnable continuar, Runnable instrucciones, Runnable salir) {
         setLayout(new GridBagLayout());
         setBackground(new Color(15, 35, 28));
 
@@ -29,6 +29,8 @@ class PanelInicio extends JPanel {
         contenido.add(Box.createVerticalStrut(55));
 
         contenido.add(crearBoton("INICIAR JUEGO", iniciar));
+        contenido.add(Box.createVerticalStrut(15));
+        contenido.add(crearBoton("CONTINUAR TORNEO", continuar));
         contenido.add(Box.createVerticalStrut(15));
         contenido.add(crearBoton("INSTRUCCIONES", instrucciones));
         contenido.add(Box.createVerticalStrut(15));
