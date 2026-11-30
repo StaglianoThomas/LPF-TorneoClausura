@@ -2,14 +2,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.Path2D;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import estructuras.Lista;
 
 // ============================== 1) DATOS ===================================
 
-class Equipo {
+// Comparable: los equipos se ordenan por nombre (lo necesita el ABB de equipos en carrera)
+class Equipo implements Comparable<Equipo> {
     String nombre;
     Color c1;
     Color c2;
@@ -38,17 +36,26 @@ class Equipo {
         return nombre.hashCode();
     }
 
-    static List<Equipo> todos() {
-        List<Equipo> lista = new ArrayList<Equipo>();
+    // Orden alfabetico por nombre (consistente con equals: mismo nombre -> 0)
+    public int compareTo(Equipo otro) {
+        return this.nombre.compareTo(otro.nombre);
+    }
 
-        lista.add(new Equipo("River Plate", Color.WHITE, Color.RED, Estilo.BANDA_DIAGONAL));
-        lista.add(new Equipo("Boca Juniors", Color.BLUE, Color.YELLOW, Estilo.BANDA_HORIZONTAL));
-        lista.add(new Equipo("Independiente", Color.RED, Color.WHITE, Estilo.LISO));
-        lista.add(new Equipo("Racing Club", new Color(73, 250, 250, 255), Color.WHITE, Estilo.RAYAS));
-        lista.add(new Equipo("Estudiantes de La Plata", Color.RED, Color.WHITE, Estilo.RAYAS));
-        lista.add(new Equipo("Rosario Central", Color.BLUE, Color.YELLOW, Estilo.RAYAS));
-        lista.add(new Equipo("San Lorenzo", Color.RED, Color.BLUE, Estilo.RAYAS));
-        lista.add(new Equipo("Vélez Sarsfield", Color.WHITE, Color.BLUE, Estilo.V));
+    public String toString() {
+        return nombre;
+    }
+
+    static Lista<Equipo> todos() {
+        Lista<Equipo> lista = new Lista<Equipo>();
+
+        lista.agregar(new Equipo("River Plate", Color.WHITE, Color.RED, Estilo.BANDA_DIAGONAL));
+        lista.agregar(new Equipo("Boca Juniors", Color.BLUE, Color.YELLOW, Estilo.BANDA_HORIZONTAL));
+        lista.agregar(new Equipo("Independiente", Color.RED, Color.WHITE, Estilo.LISO));
+        lista.agregar(new Equipo("Racing Club", new Color(73, 250, 250, 255), Color.WHITE, Estilo.RAYAS));
+        lista.agregar(new Equipo("Estudiantes de La Plata", Color.RED, Color.WHITE, Estilo.RAYAS));
+        lista.agregar(new Equipo("Rosario Central", Color.BLUE, Color.YELLOW, Estilo.RAYAS));
+        lista.agregar(new Equipo("San Lorenzo", Color.RED, Color.BLUE, Estilo.RAYAS));
+        lista.agregar(new Equipo("Vélez Sarsfield", Color.WHITE, Color.BLUE, Estilo.V));
 
         return lista;
     }

@@ -1,7 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.util.List;
+import estructuras.Lista;
 
 // ============================== JUEGO PRINCIPAL ==============================
 
@@ -12,7 +12,7 @@ public class LpfTorneoClausura extends JFrame {
 
     private PanelLlaves llaves = new PanelLlaves();
     // Carga los 8 equipos argentinos del torneo
-    private List<Equipo> equipos = Equipo.todos();
+    private Lista<Equipo> equipos = Equipo.todos();
 
     private PanelPartido partidoActual;
     private ArbolTorneo arbol;
@@ -25,6 +25,13 @@ public class LpfTorneoClausura extends JFrame {
         Runnable accionIniciar = new Runnable() {
             public void run() {
                 cartas.show(contenedor, "menu");
+            }
+        };
+
+        // Boton "Continuar torneo": retoma la partida guardada en disco
+        Runnable accionContinuar = new Runnable() {
+            public void run() {
+                continuarTorneo();
             }
         };
 
@@ -42,7 +49,7 @@ public class LpfTorneoClausura extends JFrame {
             }
         };
 
-        PanelInicio inicio = new PanelInicio(accionIniciar, accionInstrucciones, accionSalir);
+        PanelInicio inicio = new PanelInicio(accionIniciar, accionContinuar, accionInstrucciones, accionSalir);
 
         // Al elegir equipo en el menu, arranca directo el primer partido (cuartos)
         PanelMenu.AlElegirEquipo alElegir = new PanelMenu.AlElegirEquipo() {
@@ -105,6 +112,7 @@ public class LpfTorneoClausura extends JFrame {
         llaves.usuario = usuario;
 
         arbol.resolverOtrosPartidos(usuario);
+        PersistenciaTorneo.guardar(usuario, arbol);
 
         HistorialTorneo.registrarEvento("INICIO TORNEO | Equipo elegido: " + usuario.nombre);
 
@@ -120,6 +128,7 @@ public class LpfTorneoClausura extends JFrame {
     // LLAVES: si ganas seguis a la siguiente ronda; si perdes simula todo y muestra el campeon
     private void mostrarLlaves() {
         cartas.show(contenedor, "llaves");
+        llaves.setEnCarrera(textoEnCarrera());
 
         final NodoTorneo p = arbol.partidoDeUsuario(usuario);
 
@@ -223,7 +232,51 @@ public class LpfTorneoClausura extends JFrame {
             HistorialTorneo.registrarEvento("ELIMINADO con " + usuario.nombre);
         }
 
+        // Torneo terminado (hay campeon): ya no hay nada que retomar. Si no, guardo el avance
+        if (arbol.raiz.ganador != null) {
+            PersistenciaTorneo.borrarGuardado();
+        } else {
+            PersistenciaTorneo.guardar(usuario, arbol);
+        }
+
         mostrarLlaves();
+    }
+
+    // Retoma el torneo guardado en disco. Si no hay uno valido avisa y borra el archivo danado
+    private void continuarTorneo() {
+        PersistenciaTorneo.DatosGuardados datos = PersistenciaTorneo.cargar(equipos);
+
+        if (datos == null) {
+            JOptionPane.showMessageDialog(this,
+                    "No hay un torneo guardado para continuar (o el archivo guardado estaba danado).",
+                    "Continuar torneo",
+                    JOptionPane.INFORMATION_MESSAGE);
+            PersistenciaTorneo.borrarGuardado();
+            return;
+        }
+
+        usuario = datos.usuario;
+        arbol = datos.arbol;
+        llaves.arbol = arbol;
+        llaves.usuario = usuario;
+
+        HistorialTorneo.registrarEvento("TORNEO RETOMADO | Equipo: " + usuario.nombre);
+
+        mostrarLlaves();
+    }
+
+    // Ej: "En carrera (4): Boca Juniors - River Plate - ..." (recorrido inorden del ABB: orden alfabetico)
+    private String textoEnCarrera() {
+        Lista<Equipo> vivos = arbol.equiposEnCarrera();
+        StringBuilder sb = new StringBuilder("En carrera (" + vivos.tamanio() + "): ");
+
+        for (int i = 0; i < vivos.tamanio(); i++) {
+            if (i > 0) {
+                sb.append(" - ");
+            }
+            sb.append(vivos.obtener(i).nombre);
+        }
+        return sb.toString();
     }
 
     public static void main(String[] args) {
