@@ -85,4 +85,3 @@ Imprime OK o FALLO por cada verificación (listas, pilas, colas, recorridos, ABB
 ## Autores
 
 - Thomas Stagliano
-- Bautista Zorrilla
