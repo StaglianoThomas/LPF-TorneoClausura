@@ -4,7 +4,7 @@ Programación II · Tecnicatura Universitaria en Programación · UTN FRRe
 
 ## Equipo Fútbol (LPF Torneo Clausura)
 
-- **Integrantes:** Stagliano, Thomas
+- **Integrantes:** Stagliano, Thomas; Zorrilla, Bautista
 - **Compila:** Sí, de cero con javac (revisado tras la actualización del 30/11)
 - **Requisitos de aprobación (sección 4):** no cumplidos
 - **Nota sin defensa:** 0,53 (escala 0 a 1) · 49 de 92 puntos
